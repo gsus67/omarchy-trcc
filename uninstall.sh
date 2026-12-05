@@ -20,7 +20,7 @@ rm -f "$config_root/systemd/user/omarchy-trcc.service" "$config_root/systemd/use
 systemctl --user daemon-reload
 rm -f "$runtime/omarchy-trcc.sock" "$runtime/omarchy-trcc.sock.lock"
 rm -f "$state_root/omarchy-trcc/bin/trofeo-engine" "$state_root/omarchy-trcc/bin/omarchy-trcc-resume-watch.sh" "$state_root/omarchy-trcc/.engine-version" "$state_root/omarchy-trcc/.bootstrap.lock" \
-  "$state_root/omarchy-trcc/usb-port" "$state_root/omarchy-trcc/usb-port.tmp" "$state_root/omarchy-trcc/.restart-driver.lock"
+  "$state_root/omarchy-trcc/.restart-driver.lock"
 rmdir "$state_root/omarchy-trcc/bin" 2>/dev/null || true
 if $purge; then
   rm -rf -- "$state_root/omarchy-trcc"

@@ -32,6 +32,8 @@ Panel {
   property string selectedVisual: ""
   property string expandedTheme: ""
   property string operationError: ""
+  // Last message produced by driverProc ("Reconectar USB"), pending auto-dismiss.
+  property string driverMessage: ""
   property bool initialized: false
   property var translations: ({})
   readonly property string language: (Quickshell.env("LC_ALL") || Quickshell.env("LC_MESSAGES") || Quickshell.env("LANG") || Qt.locale().name).toLowerCase().split(/[_.-]/)[0] === "es" ? "es" : "en"
@@ -182,17 +184,29 @@ Panel {
         root.operationError = result.ok ? "" : (result.message || root.t("No se pudo reiniciar el driver"))
       } catch (e) { root.operationError = driverProc.errorText.trim() || root.t("No se pudo reiniciar el driver") }
       root.error = root.operationError
+      root.driverMessage = root.operationError
       root.refresh()
       Qt.callLater(root.pump)
     }
   }
   function restartDriver() {
     if (driverProc.running) return
+    driverMessage = ""
     error = ""
     operationError = ""
     driverProc.resultText = ""
     driverProc.errorText = ""
     driverProc.running = true
+  }
+  // The driver message auto-dismisses after ~6 s; only clears it if no other source replaced it.
+  Timer {
+    interval: 6000
+    running: root.driverMessage !== ""
+    onTriggered: {
+      if (root.operationError === root.driverMessage) root.operationError = ""
+      if (root.error === root.driverMessage) root.error = ""
+      root.driverMessage = ""
+    }
   }
 
   WidgetButton {

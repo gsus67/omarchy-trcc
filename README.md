@@ -190,8 +190,16 @@ Browse <https://plugins.omarchy.org> and search for "Omarchy TRCC" (already list
 When first enabled, the plugin builds its engine automatically and sets up the
 user service. Updates rebuild the engine only if the code or its library
 versions changed. Temporary build folders are deleted afterwards. It does not
-install packages automatically, does not use sudo and does not modify
-`/usr/share/omarchy`.
+install packages automatically, does not use sudo (except for the optional
+`setup.sh`, see SECURITY.md) and does not modify `/usr/share/omarchy`.
+
+The panel has a **Reconnect USB** button
+(`bin/omarchy-trcc-restart-driver.sh`). It runs as your user and never asks for
+root. If the display is on the USB bus, it resets it with `usbreset` (when
+installed); it then restarts `omarchy-trcc.service` and reports the result. If
+the display does not show up on USB at all, software cannot bring it back
+without root, so it still restarts the service and tells you to unplug the USB
+cable and plug it back in, or move it to another port.
 
 To update:
 
@@ -281,6 +289,8 @@ The install uses only:
   `~/.local/state/omarchy-trcc/bin/omarchy-trcc-resume-watch.sh`: restarts the
   engine after waking from suspend. Resetting the display needs `usbreset`
   (package `usbutils`)
+- `~/.local/state/omarchy-trcc/.restart-driver.lock`, used by the
+  **Reconnect USB** button
 - An `io.github.gsus67.omarchy-trcc` entry in the bar in `shell.json`
 - `~/.local/state/omarchy-trcc/` for settings, imported themes, previews and a
   single live image that gets overwritten

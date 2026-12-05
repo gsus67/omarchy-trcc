@@ -17,3 +17,16 @@ Every change runs, in CI:
   security` threshold for the root power relay;
 - OpenSSF Scorecard (weekly and on `main`) for the repository's security
   practices.
+
+## Privileged actions
+
+The plugin does not use root. Install, updates and the panel never ask for it.
+The only exception is the optional `setup.sh`, which you run yourself: it uses
+`sudo` once to install the udev rule and the root power relay, and
+`uninstall.sh --purge` removes them.
+
+The panel's **Reconnect USB** button runs `bin/omarchy-trcc-restart-driver.sh`
+as the user: it resets the display with `usbreset` only when it is on the USB
+bus, restarts the user service and, if the display is missing from the bus,
+asks you to replug the cable. Messages shown in the panel and notifications
+drop control characters and never echo an unvalidated USB id.

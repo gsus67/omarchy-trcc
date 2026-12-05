@@ -25,7 +25,7 @@ always on demand:
 
 - `setup.sh` (optional) uses `sudo` once to install the udev rule and the
   root power relay; `uninstall.sh --purge` removes them.
-- The panel's **Restart driver** button runs
+- The panel's **Reconnect USB** button runs
   `bin/omarchy-trcc-restart-driver.sh` as the user. Only when the display has
   dropped off the bus does it call `pkexec` (polkit asks for your password),
   and then only to run a fixed `/bin/sh` snippet that writes `1` and then

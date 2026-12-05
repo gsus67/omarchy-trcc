@@ -168,7 +168,7 @@ Panel {
       Qt.callLater(root.pump)
     }
   }
-  // "Reiniciar driver": restarts omarchy-trcc.service and tries to recover the USB display.
+  // "Reconectar USB": restarts omarchy-trcc.service and tries to recover the USB display.
   Process {
     id: driverProc
     command: ["bash", root.pluginDirectory + "/bin/omarchy-trcc-restart-driver.sh", root.device]
@@ -391,7 +391,6 @@ Panel {
             width: parent.width
             spacing: Style.space(10)
             visible: root.page === "screen" && root.ready
-            Button { text: root.t("Reconectar USB"); enabled: !root.busy; onClicked: root.run(["reconnect"]) }
             Text {
               textFormat: Text.PlainText
               text: root.t("Brillo · ") + Math.round(brightness.value) + "%"
@@ -812,7 +811,7 @@ Panel {
             spacing: Style.space(6)
             Button { visible: !root.ready; text: root.t("Reintentar"); enabled: !statusProc.running && !driverProc.running; onClicked: root.refresh() }
             // Always visible: it is most useful when the display vanished after suspend.
-            Button { text: driverProc.running ? root.t("Reiniciando driver…") : root.t("Reiniciar driver"); enabled: !root.busy; onClicked: root.restartDriver() }
+            Button { text: driverProc.running ? root.t("Reconectando USB…") : root.t("Reconectar USB"); enabled: !root.busy; onClicked: root.restartDriver() }
           }
         }
       }

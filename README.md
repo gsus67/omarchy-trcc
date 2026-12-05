@@ -193,7 +193,7 @@ versions changed. Temporary build folders are deleted afterwards. It does not
 install packages automatically, does not use sudo during install or updates and
 does not modify `/usr/share/omarchy`.
 
-The panel has a **Restart driver** button
+The panel has a **Reconnect USB** button
 (`bin/omarchy-trcc-restart-driver.sh`). It resets the USB display with
 `usbreset` if it is present, restarts `omarchy-trcc.service` and reports the
 result. If the display has dropped off the bus, it only power-cycles that one
@@ -293,7 +293,7 @@ The install uses only:
   engine after waking from suspend. Resetting the display needs `usbreset`
   (package `usbutils`)
 - `~/.local/state/omarchy-trcc/usb-port` and `.restart-driver.lock`, used by
-  the **Restart driver** button
+  the **Reconnect USB** button
 - An `io.github.gsus67.omarchy-trcc` entry in the bar in `shell.json`
 - `~/.local/state/omarchy-trcc/` for settings, imported themes, previews and a
   single live image that gets overwritten

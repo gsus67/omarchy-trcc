@@ -18,7 +18,7 @@ Panel {
   property var deviceData: ({})
   readonly property var lcdState: deviceData.state || ({})
   readonly property bool ready: deviceData.ok === true
-  readonly property bool busy: actionProc.running || queue.length > 0
+  readonly property bool busy: actionProc.running || driverProc.running || queue.length > 0
   readonly property bool colourCapable: !!deviceData.playing
   // Desktops without a PSU sensor or battery get the "Consumo" estimate tab.
   readonly property bool estimateTab: !!(deviceData.metrics && deviceData.metrics.estimateAvailable)
@@ -48,7 +48,7 @@ Panel {
   }
 
   function refresh() {
-    if (!statusProc.running && !actionProc.running) {
+    if (!statusProc.running && !actionProc.running && !driverProc.running) {
       statusOutput = ""
       statusError = ""
       statusProc.running = true
@@ -59,7 +59,7 @@ Panel {
     pump()
   }
   function pump() {
-    if (actionProc.running || statusProc.running || queue.length === 0) return
+    if (actionProc.running || statusProc.running || driverProc.running || queue.length === 0) return
     var args = queue[0]
     queue = queue.slice(1)
     actionOutput = ""
@@ -167,6 +167,32 @@ Panel {
       root.refresh()
       Qt.callLater(root.pump)
     }
+  }
+  // "Reiniciar driver": restarts omarchy-trcc.service and tries to recover the USB display.
+  Process {
+    id: driverProc
+    command: ["bash", root.pluginDirectory + "/bin/omarchy-trcc-restart-driver.sh", root.device]
+    property string resultText: ""
+    property string errorText: ""
+    stdout: StdioCollector { waitForEnd: true; onStreamFinished: driverProc.resultText = text }
+    stderr: StdioCollector { waitForEnd: true; onStreamFinished: driverProc.errorText = text }
+    onExited: function(code) {
+      try {
+        var result = JSON.parse(driverProc.resultText)
+        root.operationError = result.ok ? "" : (result.message || root.t("No se pudo reiniciar el driver"))
+      } catch (e) { root.operationError = driverProc.errorText.trim() || root.t("No se pudo reiniciar el driver") }
+      root.error = root.operationError
+      root.refresh()
+      Qt.callLater(root.pump)
+    }
+  }
+  function restartDriver() {
+    if (driverProc.running) return
+    error = ""
+    operationError = ""
+    driverProc.resultText = ""
+    driverProc.errorText = ""
+    driverProc.running = true
   }
 
   WidgetButton {
@@ -781,7 +807,13 @@ Panel {
             width: parent.width; wrapMode: Text.Wrap
             color: Commons.Color.urgent; font.family: Style.font.family; font.pixelSize: Style.font.body
           }
-          Button { visible: !root.ready; text: root.t("Reintentar"); enabled: !statusProc.running; onClicked: root.refresh() }
+          Flow {
+            width: parent.width
+            spacing: Style.space(6)
+            Button { visible: !root.ready; text: root.t("Reintentar"); enabled: !statusProc.running && !driverProc.running; onClicked: root.refresh() }
+            // Always visible: it is most useful when the display vanished after suspend.
+            Button { text: driverProc.running ? root.t("Reiniciando driver…") : root.t("Reiniciar driver"); enabled: !root.busy; onClicked: root.restartDriver() }
+          }
         }
       }
     }

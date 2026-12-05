@@ -114,7 +114,9 @@ Entra en <https://plugins.omarchy.org> y busca "Omarchy TRCC" (ya listado y veri
 
 ### Después de instalar
 
-Al activarlo por primera vez, el plugin compila automáticamente su motor y prepara el servicio de usuario. Las actualizaciones recompilan el motor solo si cambió el código o la versión de sus bibliotecas. Las carpetas temporales de compilación se eliminan al terminar. No instala paquetes automáticamente, no usa sudo y no modifica `/usr/share/omarchy`.
+Al activarlo por primera vez, el plugin compila automáticamente su motor y prepara el servicio de usuario. Las actualizaciones recompilan el motor solo si cambió el código o la versión de sus bibliotecas. Las carpetas temporales de compilación se eliminan al terminar. No instala paquetes automáticamente, no usa sudo al instalar ni al actualizar y no modifica `/usr/share/omarchy`.
+
+El panel tiene un botón **Reiniciar driver** (`bin/omarchy-trcc-restart-driver.sh`). Resetea la pantalla USB con `usbreset` si está instalado, reinicia `omarchy-trcc.service` e informa del resultado. Si la pantalla ha desaparecido del bus, solo desactiva y reactiva ese puerto USB concreto (nunca el controlador xHCI completo, que comparten teclado y ratón), y solo si el puerto se conoce y está libre. Ese único paso necesita root: lo pide con `pkexec` (polkit), escribe `1` y después siempre `0` en el archivo `disable` de ese puerto en sysfs, y no hace nada más como root. Si cancelas la petición o no hay `pkexec`, te pide reconectar el cable. El último puerto conocido se guarda en `~/.local/state/omarchy-trcc/usb-port`.
 
 Para actualizar:
 
@@ -171,6 +173,7 @@ La instalación usa únicamente:
 - `~/.config/omarchy/plugins/io.github.gsus67.omarchy-trcc/` (checkout administrado por Omarchy)
 - `~/.config/systemd/user/omarchy-trcc.service` y su enlace de activación
 - `~/.config/systemd/user/omarchy-trcc-resume.service` y su enlace de activación, más `~/.local/state/omarchy-trcc/bin/omarchy-trcc-resume-watch.sh`: reinicia el motor al despertar de la suspensión. Reiniciar la pantalla requiere `usbreset` (paquete `usbutils`)
+- `~/.local/state/omarchy-trcc/usb-port` y `.restart-driver.lock`, que usa el botón **Reiniciar driver**
 - Una entrada `io.github.gsus67.omarchy-trcc` en la barra de `shell.json`
 - `~/.local/state/omarchy-trcc/` para ajustes, temas importados, vistas previas y una única imagen en vivo que se sobrescribe
 - Socket/bloqueo temporales en `$XDG_RUNTIME_DIR`

@@ -114,7 +114,7 @@ Entra en <https://plugins.omarchy.org> y busca "Omarchy TRCC" (ya listado y veri
 
 ### Después de instalar
 
-Al activarlo por primera vez, el plugin compila automáticamente su motor y prepara el servicio de usuario. Las actualizaciones recompilan el motor solo si cambió el código o la versión de sus bibliotecas. Las carpetas temporales de compilación se eliminan al terminar. No instala paquetes automáticamente, no usa sudo y no modifica `/usr/share/omarchy`.
+Al activarlo por primera vez, el plugin compila automáticamente su motor y prepara el servicio de usuario. Las actualizaciones recompilan el motor solo si cambió el código o la versión de sus bibliotecas. Las carpetas temporales de compilación se eliminan al terminar. No instala paquetes automáticamente, no usa sudo (salvo el `setup.sh` opcional, ver SECURITY.md) y no modifica `/usr/share/omarchy`.
 
 El panel tiene un botón **Reconectar USB** (`bin/omarchy-trcc-restart-driver.sh`). Se ejecuta con tu usuario y nunca pide root. Si la pantalla está en el bus USB, la resetea con `usbreset` (si está instalado); después reinicia `omarchy-trcc.service` e informa del resultado. Si la pantalla no aparece en USB, no se puede recuperar por software sin root: igualmente reinicia el servicio y te indica que desconectes y vuelvas a conectar el cable USB o lo cambies a otro puerto.
 

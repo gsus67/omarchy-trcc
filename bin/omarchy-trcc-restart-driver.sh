@@ -43,10 +43,11 @@ json_escape() {
 
 # finish OK MENSAJE: notifica, imprime el JSON y termina.
 finish() {
-    local ok="$1" message="$2" urgency="normal"
-    [[ "$ok" == "true" ]] || urgency="critical"
+    local ok="$1" message="$2" urgency="normal" expire=4000
+    [[ "$ok" == "true" ]] || { urgency="critical"; expire=8000; }
     if command -v notify-send >/dev/null 2>&1; then
         notify-send --app-name="Omarchy TRCC" --urgency="$urgency" \
+            --expire-time="$expire" \
             "Omarchy TRCC" "$message" </dev/null >/dev/null 2>&1 || true
     fi
     printf '{"ok":%s,"message":"%s"}\n' "$ok" "$(json_escape "$message")"

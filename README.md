@@ -190,8 +190,8 @@ Browse <https://plugins.omarchy.org> and search for "Omarchy TRCC" (already list
 When first enabled, the plugin builds its engine automatically and sets up the
 user service. Updates rebuild the engine only if the code or its library
 versions changed. Temporary build folders are deleted afterwards. It does not
-install packages automatically, does not use sudo and does not modify
-`/usr/share/omarchy`.
+install packages automatically, does not use sudo (except for the optional
+`setup.sh`, see SECURITY.md) and does not modify `/usr/share/omarchy`.
 
 The panel has a **Reconnect USB** button
 (`bin/omarchy-trcc-restart-driver.sh`). It runs as your user and never asks for

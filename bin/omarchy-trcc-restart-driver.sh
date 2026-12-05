@@ -62,8 +62,14 @@ if [[ ! "$usb_id" =~ ^[0-9a-fA-F]{4}:[0-9a-fA-F]{4}$ ]]; then
 fi
 readonly vendor="${usb_id%%:*}" product="${usb_id##*:}"
 
-mkdir -p "$state_dir"
-exec 9>"$lock_file"
+if ! mkdir -p "$state_dir"; then
+    finish false "$(msg "No se pudo crear el directorio de estado $state_dir" \
+        "Could not create the state directory $state_dir")"
+fi
+# Sin set -e de por medio: si no se puede abrir el candado, se informa en JSON.
+if ! exec 9>"$lock_file"; then
+    finish false "$(msg "No se pudo abrir el candado $lock_file" "Could not open the lock file $lock_file")"
+fi
 if ! flock -n 9; then
     finish false "$(msg "Ya hay un reinicio del driver en curso" "A driver restart is already running")"
 fi
@@ -152,15 +158,24 @@ cycle_port() {
     command -v pkexec >/dev/null 2>&1 || { log "pkexec no disponible"; return 1; }
     log "Reactivando el puerto $name ($port)"
     # Ruta como argumento posicional: nada se interpola dentro del script.
-    # El trap EXIT reactiva SIEMPRE el puerto (printf 0), también ante una
-    # señal. Sale con el código de la escritura de disable=1; si esa escritura
-    # fue bien pero la reactivación falla, o llega una señal, sale con error.
+    # El trap EXIT reactiva SIEMPRE el puerto (printf 0, hasta 3 intentos con
+    # 1 s entre ellos), también ante una señal. Sale con el código de la
+    # escritura de disable=1; si esa escritura fue bien pero los 3 intentos de
+    # reactivación fallan, o llega una señal, sale con error.
     # shellcheck disable=SC2016
     timeout 120 pkexec --disable-internal-agent /bin/sh -c '
         port=$1 rc=1
         restore() {
-            trap - EXIT HUP INT TERM
-            printf 0 > "$port" || { [ "$rc" -ne 0 ] || rc=1; }
+            trap - EXIT; trap "" HUP INT TERM
+            tries=0
+            until printf 0 > "$port"; do
+                tries=$((tries + 1))
+                if [ "$tries" -ge 3 ]; then
+                    [ "$rc" -ne 0 ] || rc=1
+                    break
+                fi
+                sleep 1
+            done
             exit "$rc"
         }
         trap restore EXIT
